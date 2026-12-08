@@ -54,6 +54,8 @@ The runner calls five operations: `get_availability`, `get_terms` (read), and `p
 | S1 | A reschedule is the same booking with F restated, and R3 runs again | the window moved and F didn't |
 | N1 | No-show terms name the fee, the grace period and who records attendance, and the fee is backed | any of those is missing |
 
+H1 counts any refused second hold as a pass. It can't tell a stranger's second hold from the same caller retrying after a lost reply, which a server should answer with the first hold rather than a refusal; [venue-booking-mcp](https://github.com/saschawitaseck/venue-booking-mcp#tools) does that with an `idempotency_key`. The runner sends no key, so its second hold is a new request, and H1 checks only that a new request is refused.
+
 ## What the vectors catch
 
 Each of these is a vector in `vectors/` and fails if the rule is implemented the obvious way:
