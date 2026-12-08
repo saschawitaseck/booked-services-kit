@@ -1,0 +1,365 @@
+"""Writes vectors/*.json. Every expected value below is written by hand from
+the rule text (see the comments), not computed by the code under test."""
+
+import copy
+import json
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent.parent / "vectors"
+ATTEST = "https://attest.example/.well-known/attendance"
+
+
+def kitchen(**kw):
+    """Berlin kitchen job: booked Fri 18 Dec 2026 10:00, fitted Mon 11 Jan 2027 08:00-12:00."""
+    r = {
+        "booking_id": "bk_kitchen",
+        "concluded_at": "2026-12-18T10:00:00+01:00",
+        "price": {"amount": 120000, "currency": "EUR"},
+        "timing": {
+            "starts_at": "2027-01-11T08:00:00+01:00",
+            "arrival_window": {"opens_before": "PT0M", "closes_after": "PT4H"},
+            "contest_window": "P2D",
+        },
+        "withdrawal": {
+            "rule": "eu-2011-83-art9",
+            "jurisdiction": "DE-BE",
+            "tz": "Europe/Berlin",
+            "deadline": "2027-01-05T00:00:00+01:00",
+        },
+        "payment": {
+            "schedules": [
+                {"kind": "deposit", "amount": 24000, "due_at": "2026-12-18T10:00:00+01:00"},
+                {"kind": "balance", "amount": 96000, "due_at": "2027-01-11T12:00:00+01:00"},
+            ],
+            "instrument": {
+                "type": "mastercard_extended_authorization",
+                "amount": 96000,
+                "authorized_at": "2026-12-18T10:00:00+01:00",
+                "expires_at": "2027-01-17T10:00:00+01:00",
+            },
+            "on_instrument_lapse": {"fallback": "agreed_fee"},
+        },
+        "no_show": {
+            "fee": {"amount": 15000, "currency": "EUR"},
+            "grace_period": "PT30M",
+            "attendance_recorded_by": ATTEST,
+        },
+        "final_not_before": "2027-01-13T12:00:00+01:00",
+    }
+    return _set(r, kw)
+
+
+def ohio(**kw):
+    """Ohio job sold at the customer's home Thu 11 Feb 2027 15:00; work Tue 23 Feb 08:00-12:00.
+    16 CFR 429: Fri 12 (1), Sat 13 (2), Sun 14 skipped, Mon 15 Washington's Birthday skipped,
+    Tue 16 (3): the right ends at midnight, Wed 17 Feb 00:00. F = Thu 25 Feb 12:00."""
+    r = {
+        "booking_id": "bk_ohio",
+        "concluded_at": "2027-02-11T15:00:00-05:00",
+        "price": {"amount": 160000, "currency": "USD"},
+        "timing": {
+            "starts_at": "2027-02-23T08:00:00-05:00",
+            "arrival_window": {"opens_before": "PT0M", "closes_after": "PT4H"},
+            "contest_window": "P2D",
+        },
+        "withdrawal": {
+            "rule": "us-16cfr429",
+            "jurisdiction": "US-OH",
+            "tz": "America/New_York",
+            "deadline": "2027-02-17T00:00:00-05:00",
+        },
+        "payment": {
+            "schedules": [
+                {"kind": "deposit", "amount": 20000, "due_at": "2027-02-11T15:00:00-05:00"},
+                {"kind": "balance", "amount": 140000, "due_at": "2027-02-23T12:00:00-05:00"},
+            ],
+            "instrument": {
+                "type": "mastercard_extended_authorization",
+                "amount": 15000,
+                "authorized_at": "2027-02-11T15:00:00-05:00",
+                "expires_at": "2027-03-13T15:00:00-05:00",
+            },
+            "on_instrument_lapse": {"renew": "new authorization before the old one lapses"},
+        },
+        "no_show": {
+            "fee": {"amount": 15000, "currency": "USD"},
+            "grace_period": "PT1H",
+            "attendance_recorded_by": ATTEST,
+        },
+        "final_not_before": "2027-02-25T12:00:00-05:00",
+    }
+    return _set(r, kw)
+
+
+def _set(r, kw):
+    r = copy.deepcopy(r)
+    for path, v in kw.items():
+        *head, last = path.split("__")
+        d = r
+        for k in head:
+            d = d[k]
+        d[last] = v
+    return r
+
+
+def ohio_slipped(**kw):
+    """The closing slips: work moves three weeks to Tue 16 Mar (after the US switch to
+    daylight time on Sun 14 Mar, so -04:00). F = Thu 18 Mar 12:00 -04:00. The 30-day
+    authorization from 11 Feb 15:00 lapses Sat 13 Mar 15:00 -05:00, before F."""
+    r = ohio(timing__starts_at="2027-03-16T08:00:00-04:00", final_not_before="2027-03-18T12:00:00-04:00")
+    r["payment"]["schedules"][1]["due_at"] = "2027-03-16T12:00:00-04:00"
+    return _set(r, kw)
+
+
+ok = {"ok": True}
+bad = {"ok": False}
+
+withdrawal = {
+    "kind": "withdrawal",
+    "cases": [
+        {
+            "name": "eu_14_days_land_on_new_year",
+            "note": "18 Dec + 14 = Fri 1 Jan (holiday), Sat, Sun: Reg. 1182/71 Art. 3(4) gives end of Mon 4 Jan",
+            "rule": "eu-2011-83-art9",
+            "concluded_at": "2026-12-18T10:00:00+01:00",
+            "jurisdiction": "DE-BE",
+            "tz": "Europe/Berlin",
+            "expect": {"ends": "2027-01-05T00:00:00+01:00"},
+        },
+        {
+            "name": "eu_plain_weekday",
+            "note": "Wed 10 Mar + 14 = Wed 24 Mar, a working day",
+            "rule": "eu-2011-83-art9",
+            "concluded_at": "2027-03-10T09:00:00+01:00",
+            "jurisdiction": "DE-BE",
+            "tz": "Europe/Berlin",
+            "expect": {"ends": "2027-03-25T00:00:00+01:00"},
+        },
+        {
+            "name": "eu_berlin_womens_day",
+            "note": "22 Feb + 14 = Mon 8 Mar, Frauentag (a holiday in Berlin, not Bavaria): ends with Tue 9 Mar",
+            "rule": "eu-2011-83-art9",
+            "concluded_at": "2027-02-22T12:00:00+01:00",
+            "jurisdiction": "DE-BE",
+            "tz": "Europe/Berlin",
+            "expect": {"ends": "2027-03-10T00:00:00+01:00"},
+        },
+        {
+            "name": "eu_same_contract_in_munich",
+            "note": "the same dates in Bavaria: 8 Mar is a working day there",
+            "rule": "eu-2011-83-art9",
+            "concluded_at": "2027-02-22T12:00:00+01:00",
+            "jurisdiction": "DE-BY",
+            "tz": "Europe/Berlin",
+            "expect": {"ends": "2027-03-09T00:00:00+01:00"},
+        },
+        {
+            "name": "us_presidents_day",
+            "note": "Thu 11 Feb: Fri 12, Sat 13, (Sun 14, Mon 15 skipped), Tue 16",
+            "rule": "us-16cfr429",
+            "concluded_at": "2027-02-11T15:00:00-05:00",
+            "jurisdiction": "US-OH",
+            "tz": "America/New_York",
+            "expect": {"ends": "2027-02-17T00:00:00-05:00"},
+        },
+        {
+            "name": "us_saturday_counts",
+            "note": "Thu 4 Mar: Fri 5, Sat 6, (Sun 7 skipped), Mon 8",
+            "rule": "us-16cfr429",
+            "concluded_at": "2027-03-04T11:00:00-05:00",
+            "jurisdiction": "US-OH",
+            "tz": "America/New_York",
+            "expect": {"ends": "2027-03-09T00:00:00-05:00"},
+        },
+        {
+            "name": "us_day_is_the_buyers_local_day",
+            "note": "03:30 UTC on 19 Dec is still Fri 18 Dec in Ohio; counting from the UTC date gives Thu 24 Dec",
+            "rule": "us-16cfr429",
+            "concluded_at": "2026-12-19T03:30:00+00:00",
+            "jurisdiction": "US-OH",
+            "tz": "America/New_York",
+            "expect": {"ends": "2026-12-23T00:00:00-05:00"},
+        },
+        {
+            "name": "no_statutory_right",
+            "note": "leisure service booked for a specific date, Directive 2011/83/EU Art. 16(l)",
+            "rule": "none",
+            "concluded_at": "2026-12-18T10:00:00+00:00",
+            "jurisdiction": "PT",
+            "tz": "Europe/Lisbon",
+            "expect": {"ends": None},
+        },
+    ],
+}
+
+booking = {
+    "kind": "booking",
+    "cases": [
+        {
+            "name": "kitchen_at_conversion",
+            "record": kitchen(),
+            "expect": {
+                "F": "2027-01-13T12:00:00+01:00",
+                "rules": {
+                    "D1 deposit+balance": ok,
+                    "W1 withdrawal": ok,
+                    "F1 final_not_before": ok,
+                    "R3 instrument": {"ok": True, "outcome": "covered"},
+                    "N1 no-show": ok,
+                },
+            },
+        },
+        {
+            "name": "kitchen_withdrawal_counted_as_14_calendar_days",
+            "record": kitchen(withdrawal__deadline="2027-01-02T00:00:00+01:00"),
+            "expect": {"rules": {"W1 withdrawal": bad}},
+        },
+        {
+            "name": "kitchen_withdrawal_as_a_duration",
+            "record": kitchen(withdrawal__deadline="P14D"),
+            "expect": {"rules": {"W1 withdrawal": bad}},
+        },
+        {
+            "name": "stated_f_leaves_out_contest_window",
+            "record": kitchen(final_not_before="2027-01-11T12:00:00+01:00"),
+            "expect": {"F": "2027-01-13T12:00:00+01:00", "rules": {"F1 final_not_before": bad}},
+        },
+        {
+            "name": "stated_f_later_is_a_valid_floor",
+            "record": kitchen(final_not_before="2027-01-14T12:00:00+01:00"),
+            "expect": {"F": "2027-01-14T12:00:00+01:00", "rules": {"F1 final_not_before": ok}},
+        },
+        {
+            "name": "balance_due_before_the_job",
+            "record": _set(kitchen(), {})
+            | {
+                "payment": kitchen()["payment"]
+                | {
+                    "schedules": [
+                        {"kind": "deposit", "amount": 24000, "due_at": "2026-12-18T10:00:00+01:00"},
+                        {"kind": "balance", "amount": 96000, "due_at": "2026-12-18T10:00:00+01:00"},
+                    ]
+                }
+            },
+            "expect": {"rules": {"D1 deposit+balance": bad}},
+        },
+        {
+            "name": "schedules_do_not_cover_the_price",
+            "record": _set(kitchen(), {})
+            | {
+                "payment": kitchen()["payment"]
+                | {"schedules": [{"kind": "deposit", "amount": 24000, "due_at": "2026-12-18T10:00:00+01:00"}]}
+            },
+            "expect": {"rules": {"D1 deposit+balance": bad}},
+        },
+        {
+            "name": "instrument_expiry_stated_past_the_documented_window",
+            "record": kitchen(payment__instrument__expires_at="2027-02-16T10:00:00+01:00"),
+            "expect": {"rules": {"R3 instrument": bad}},
+        },
+        {
+            "name": "expiry_exactly_at_f",
+            "record": kitchen(payment__instrument__expires_at="2027-01-13T12:00:00+01:00"),
+            "expect": {"rules": {"R3 instrument": {"ok": True, "outcome": "covered"}}},
+        },
+        {
+            "name": "no_show_without_attendance_source",
+            "record": _set(kitchen(), {})
+            | {"no_show": {"fee": {"amount": 15000, "currency": "EUR"}, "grace_period": "PT30M"}},
+            "expect": {"rules": {"N1 no-show": bad}},
+        },
+        {
+            "name": "ohio_at_conversion",
+            "record": ohio(),
+            "expect": {
+                "F": "2027-02-25T12:00:00-05:00",
+                "rules": {
+                    "W1 withdrawal": ok,
+                    "F1 final_not_before": ok,
+                    "R3 instrument": {"ok": True, "outcome": "covered"},
+                },
+            },
+        },
+        {
+            "name": "compare_instants_not_wall_clock",
+            "note": "expiry 15:00 -05:00 and F 20:00 UTC are the same instant; as text the hold looks 5 hours short",
+            "record": _set(ohio(), {})
+            | {
+                "timing": {
+                    "starts_at": "2027-03-11T11:00:00-05:00",
+                    "arrival_window": {"opens_before": "PT0M", "closes_after": "PT4H"},
+                    "contest_window": "P2D",
+                },
+                "final_not_before": "2027-03-13T20:00:00+00:00",
+            },
+            "expect": {
+                "F": "2027-03-13T20:00:00+00:00",
+                "rules": {"R3 instrument": {"ok": True, "outcome": "covered"}},
+            },
+        },
+    ],
+}
+
+restatement = {
+    "kind": "restatement",
+    "cases": [
+        {
+            "name": "ohio_slipped_closing_renewed_in_time",
+            "before": ohio(),
+            "after": ohio_slipped(),
+            "made_at": "2027-03-01T09:00:00-05:00",
+            "expect": {
+                "F": "2027-03-18T12:00:00-04:00",
+                "rules": {
+                    "S1 reschedule": ok,
+                    "F1 final_not_before": ok,
+                    "R3 instrument (after reschedule)": {"ok": True, "outcome": "renew"},
+                },
+            },
+        },
+        {
+            "name": "ohio_slip_announced_after_the_hold_lapsed",
+            "before": ohio(),
+            "after": ohio_slipped(),
+            "made_at": "2027-03-14T09:00:00-04:00",
+            "expect": {"rules": {"R3 instrument (after reschedule)": {"ok": False, "outcome": "reject"}}},
+        },
+        {
+            "name": "ohio_slip_late_but_agreed_fee_fallback",
+            "before": ohio(),
+            "after": ohio_slipped(payment__on_instrument_lapse={"fallback": "agreed_fee"}),
+            "made_at": "2027-03-14T09:00:00-04:00",
+            "expect": {"rules": {"R3 instrument (after reschedule)": {"ok": True, "outcome": "fallback"}}},
+        },
+        {
+            "name": "ohio_slip_no_clause",
+            "before": ohio(),
+            "after": ohio_slipped(payment__on_instrument_lapse=None),
+            "made_at": "2027-03-01T09:00:00-05:00",
+            "expect": {"rules": {"R3 instrument (after reschedule)": {"ok": False, "outcome": "reject"}}},
+        },
+        {
+            "name": "ohio_slip_final_not_before_not_restated",
+            "before": ohio(),
+            "after": ohio_slipped(final_not_before="2027-02-25T12:00:00-05:00"),
+            "made_at": "2027-03-01T09:00:00-05:00",
+            "expect": {"rules": {"S1 reschedule": bad, "F1 final_not_before": bad}},
+        },
+        {
+            "name": "kitchen_moved_two_weeks",
+            "before": kitchen(),
+            "after": _set(
+                kitchen(timing__starts_at="2027-01-25T08:00:00+01:00", final_not_before="2027-01-27T12:00:00+01:00"), {}
+            ),
+            "made_at": "2026-12-28T09:00:00+01:00",
+            "expect": {
+                "F": "2027-01-27T12:00:00+01:00",
+                "rules": {"S1 reschedule": ok, "R3 instrument (after reschedule)": {"ok": True, "outcome": "fallback"}},
+            },
+        },
+    ],
+}
+
+for name, doc in [("withdrawal", withdrawal), ("booking", booking), ("restatement", restatement)]:
+    (OUT / f"{name}.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    print(f"vectors/{name}.json: {len(doc['cases'])} cases")

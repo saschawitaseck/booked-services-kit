@@ -1,0 +1,736 @@
+{
+ "kind": "restatement",
+ "cases": [
+  {
+   "name": "ohio_slipped_closing_renewed_in_time",
+   "before": {
+    "booking_id": "bk_ohio",
+    "concluded_at": "2027-02-11T15:00:00-05:00",
+    "price": {
+     "amount": 160000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-02-23T08:00:00-05:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "us-16cfr429",
+     "jurisdiction": "US-OH",
+     "tz": "America/New_York",
+     "deadline": "2027-02-17T00:00:00-05:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 20000,
+       "due_at": "2027-02-11T15:00:00-05:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 140000,
+       "due_at": "2027-02-23T12:00:00-05:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 15000,
+      "authorized_at": "2027-02-11T15:00:00-05:00",
+      "expires_at": "2027-03-13T15:00:00-05:00"
+     },
+     "on_instrument_lapse": {
+      "renew": "new authorization before the old one lapses"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-02-25T12:00:00-05:00"
+   },
+   "after": {
+    "booking_id": "bk_ohio",
+    "concluded_at": "2027-02-11T15:00:00-05:00",
+    "price": {
+     "amount": 160000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-03-16T08:00:00-04:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "us-16cfr429",
+     "jurisdiction": "US-OH",
+     "tz": "America/New_York",
+     "deadline": "2027-02-17T00:00:00-05:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 20000,
+       "due_at": "2027-02-11T15:00:00-05:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 140000,
+       "due_at": "2027-03-16T12:00:00-04:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 15000,
+      "authorized_at": "2027-02-11T15:00:00-05:00",
+      "expires_at": "2027-03-13T15:00:00-05:00"
+     },
+     "on_instrument_lapse": {
+      "renew": "new authorization before the old one lapses"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-03-18T12:00:00-04:00"
+   },
+   "made_at": "2027-03-01T09:00:00-05:00",
+   "expect": {
+    "F": "2027-03-18T12:00:00-04:00",
+    "rules": {
+     "S1 reschedule": {
+      "ok": true
+     },
+     "F1 final_not_before": {
+      "ok": true
+     },
+     "R3 instrument (after reschedule)": {
+      "ok": true,
+      "outcome": "renew"
+     }
+    }
+   }
+  },
+  {
+   "name": "ohio_slip_announced_after_the_hold_lapsed",
+   "before": {
+    "booking_id": "bk_ohio",
+    "concluded_at": "2027-02-11T15:00:00-05:00",
+    "price": {
+     "amount": 160000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-02-23T08:00:00-05:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "us-16cfr429",
+     "jurisdiction": "US-OH",
+     "tz": "America/New_York",
+     "deadline": "2027-02-17T00:00:00-05:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 20000,
+       "due_at": "2027-02-11T15:00:00-05:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 140000,
+       "due_at": "2027-02-23T12:00:00-05:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 15000,
+      "authorized_at": "2027-02-11T15:00:00-05:00",
+      "expires_at": "2027-03-13T15:00:00-05:00"
+     },
+     "on_instrument_lapse": {
+      "renew": "new authorization before the old one lapses"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-02-25T12:00:00-05:00"
+   },
+   "after": {
+    "booking_id": "bk_ohio",
+    "concluded_at": "2027-02-11T15:00:00-05:00",
+    "price": {
+     "amount": 160000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-03-16T08:00:00-04:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "us-16cfr429",
+     "jurisdiction": "US-OH",
+     "tz": "America/New_York",
+     "deadline": "2027-02-17T00:00:00-05:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 20000,
+       "due_at": "2027-02-11T15:00:00-05:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 140000,
+       "due_at": "2027-03-16T12:00:00-04:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 15000,
+      "authorized_at": "2027-02-11T15:00:00-05:00",
+      "expires_at": "2027-03-13T15:00:00-05:00"
+     },
+     "on_instrument_lapse": {
+      "renew": "new authorization before the old one lapses"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-03-18T12:00:00-04:00"
+   },
+   "made_at": "2027-03-14T09:00:00-04:00",
+   "expect": {
+    "rules": {
+     "R3 instrument (after reschedule)": {
+      "ok": false,
+      "outcome": "reject"
+     }
+    }
+   }
+  },
+  {
+   "name": "ohio_slip_late_but_agreed_fee_fallback",
+   "before": {
+    "booking_id": "bk_ohio",
+    "concluded_at": "2027-02-11T15:00:00-05:00",
+    "price": {
+     "amount": 160000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-02-23T08:00:00-05:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "us-16cfr429",
+     "jurisdiction": "US-OH",
+     "tz": "America/New_York",
+     "deadline": "2027-02-17T00:00:00-05:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 20000,
+       "due_at": "2027-02-11T15:00:00-05:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 140000,
+       "due_at": "2027-02-23T12:00:00-05:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 15000,
+      "authorized_at": "2027-02-11T15:00:00-05:00",
+      "expires_at": "2027-03-13T15:00:00-05:00"
+     },
+     "on_instrument_lapse": {
+      "renew": "new authorization before the old one lapses"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-02-25T12:00:00-05:00"
+   },
+   "after": {
+    "booking_id": "bk_ohio",
+    "concluded_at": "2027-02-11T15:00:00-05:00",
+    "price": {
+     "amount": 160000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-03-16T08:00:00-04:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "us-16cfr429",
+     "jurisdiction": "US-OH",
+     "tz": "America/New_York",
+     "deadline": "2027-02-17T00:00:00-05:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 20000,
+       "due_at": "2027-02-11T15:00:00-05:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 140000,
+       "due_at": "2027-03-16T12:00:00-04:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 15000,
+      "authorized_at": "2027-02-11T15:00:00-05:00",
+      "expires_at": "2027-03-13T15:00:00-05:00"
+     },
+     "on_instrument_lapse": {
+      "fallback": "agreed_fee"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-03-18T12:00:00-04:00"
+   },
+   "made_at": "2027-03-14T09:00:00-04:00",
+   "expect": {
+    "rules": {
+     "R3 instrument (after reschedule)": {
+      "ok": true,
+      "outcome": "fallback"
+     }
+    }
+   }
+  },
+  {
+   "name": "ohio_slip_no_clause",
+   "before": {
+    "booking_id": "bk_ohio",
+    "concluded_at": "2027-02-11T15:00:00-05:00",
+    "price": {
+     "amount": 160000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-02-23T08:00:00-05:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "us-16cfr429",
+     "jurisdiction": "US-OH",
+     "tz": "America/New_York",
+     "deadline": "2027-02-17T00:00:00-05:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 20000,
+       "due_at": "2027-02-11T15:00:00-05:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 140000,
+       "due_at": "2027-02-23T12:00:00-05:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 15000,
+      "authorized_at": "2027-02-11T15:00:00-05:00",
+      "expires_at": "2027-03-13T15:00:00-05:00"
+     },
+     "on_instrument_lapse": {
+      "renew": "new authorization before the old one lapses"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-02-25T12:00:00-05:00"
+   },
+   "after": {
+    "booking_id": "bk_ohio",
+    "concluded_at": "2027-02-11T15:00:00-05:00",
+    "price": {
+     "amount": 160000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-03-16T08:00:00-04:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "us-16cfr429",
+     "jurisdiction": "US-OH",
+     "tz": "America/New_York",
+     "deadline": "2027-02-17T00:00:00-05:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 20000,
+       "due_at": "2027-02-11T15:00:00-05:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 140000,
+       "due_at": "2027-03-16T12:00:00-04:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 15000,
+      "authorized_at": "2027-02-11T15:00:00-05:00",
+      "expires_at": "2027-03-13T15:00:00-05:00"
+     },
+     "on_instrument_lapse": null
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-03-18T12:00:00-04:00"
+   },
+   "made_at": "2027-03-01T09:00:00-05:00",
+   "expect": {
+    "rules": {
+     "R3 instrument (after reschedule)": {
+      "ok": false,
+      "outcome": "reject"
+     }
+    }
+   }
+  },
+  {
+   "name": "ohio_slip_final_not_before_not_restated",
+   "before": {
+    "booking_id": "bk_ohio",
+    "concluded_at": "2027-02-11T15:00:00-05:00",
+    "price": {
+     "amount": 160000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-02-23T08:00:00-05:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "us-16cfr429",
+     "jurisdiction": "US-OH",
+     "tz": "America/New_York",
+     "deadline": "2027-02-17T00:00:00-05:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 20000,
+       "due_at": "2027-02-11T15:00:00-05:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 140000,
+       "due_at": "2027-02-23T12:00:00-05:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 15000,
+      "authorized_at": "2027-02-11T15:00:00-05:00",
+      "expires_at": "2027-03-13T15:00:00-05:00"
+     },
+     "on_instrument_lapse": {
+      "renew": "new authorization before the old one lapses"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-02-25T12:00:00-05:00"
+   },
+   "after": {
+    "booking_id": "bk_ohio",
+    "concluded_at": "2027-02-11T15:00:00-05:00",
+    "price": {
+     "amount": 160000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-03-16T08:00:00-04:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "us-16cfr429",
+     "jurisdiction": "US-OH",
+     "tz": "America/New_York",
+     "deadline": "2027-02-17T00:00:00-05:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 20000,
+       "due_at": "2027-02-11T15:00:00-05:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 140000,
+       "due_at": "2027-03-16T12:00:00-04:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 15000,
+      "authorized_at": "2027-02-11T15:00:00-05:00",
+      "expires_at": "2027-03-13T15:00:00-05:00"
+     },
+     "on_instrument_lapse": {
+      "renew": "new authorization before the old one lapses"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-02-25T12:00:00-05:00"
+   },
+   "made_at": "2027-03-01T09:00:00-05:00",
+   "expect": {
+    "rules": {
+     "S1 reschedule": {
+      "ok": false
+     },
+     "F1 final_not_before": {
+      "ok": false
+     }
+    }
+   }
+  },
+  {
+   "name": "kitchen_moved_two_weeks",
+   "before": {
+    "booking_id": "bk_kitchen",
+    "concluded_at": "2026-12-18T10:00:00+01:00",
+    "price": {
+     "amount": 120000,
+     "currency": "EUR"
+    },
+    "timing": {
+     "starts_at": "2027-01-11T08:00:00+01:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "eu-2011-83-art9",
+     "jurisdiction": "DE-BE",
+     "tz": "Europe/Berlin",
+     "deadline": "2027-01-05T00:00:00+01:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 24000,
+       "due_at": "2026-12-18T10:00:00+01:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 96000,
+       "due_at": "2027-01-11T12:00:00+01:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 96000,
+      "authorized_at": "2026-12-18T10:00:00+01:00",
+      "expires_at": "2027-01-17T10:00:00+01:00"
+     },
+     "on_instrument_lapse": {
+      "fallback": "agreed_fee"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "EUR"
+     },
+     "grace_period": "PT30M",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-01-13T12:00:00+01:00"
+   },
+   "after": {
+    "booking_id": "bk_kitchen",
+    "concluded_at": "2026-12-18T10:00:00+01:00",
+    "price": {
+     "amount": 120000,
+     "currency": "EUR"
+    },
+    "timing": {
+     "starts_at": "2027-01-25T08:00:00+01:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "eu-2011-83-art9",
+     "jurisdiction": "DE-BE",
+     "tz": "Europe/Berlin",
+     "deadline": "2027-01-05T00:00:00+01:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 24000,
+       "due_at": "2026-12-18T10:00:00+01:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 96000,
+       "due_at": "2027-01-11T12:00:00+01:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 96000,
+      "authorized_at": "2026-12-18T10:00:00+01:00",
+      "expires_at": "2027-01-17T10:00:00+01:00"
+     },
+     "on_instrument_lapse": {
+      "fallback": "agreed_fee"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "EUR"
+     },
+     "grace_period": "PT30M",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-01-27T12:00:00+01:00"
+   },
+   "made_at": "2026-12-28T09:00:00+01:00",
+   "expect": {
+    "F": "2027-01-27T12:00:00+01:00",
+    "rules": {
+     "S1 reschedule": {
+      "ok": true
+     },
+     "R3 instrument (after reschedule)": {
+      "ok": true,
+      "outcome": "fallback"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+[project]
+name = "booked-services-kit"
+version = "0.1.0"
+description = "Check a booking API or MCP server against the lifecycle of a booked service"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
+dependencies = [
+  "mcp>=2.3.0,<3",
+  "holidays>=0.110",
+  "jsonschema>=4.23",
+  "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.17", "pre-commit>=4"]
+
+[project.scripts]
+bsk = "booked_services.cli:main"
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["booked_services", "reference_server"]
+
+[tool.setuptools.package-data]
+reference_server = ["catalog.json"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["evidence"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

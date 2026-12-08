@@ -1,0 +1,63 @@
+{
+  "_about": "Sample businesses for the reference server. All names and domains are fictional (.example). Prices are in minor units. Times carry their own UTC offset.",
+  "offers": [
+    {
+      "offer_id": "kitchen-fitting",
+      "business": "kitchen-fitter-berlin.example",
+      "trade": "kitchen fitter",
+      "place": "Berlin, Germany",
+      "price": {"amount": 120000, "currency": "EUR"},
+      "deposit_amount": 24000,
+      "slots": [
+        {"slot_id": "2027-01-11-am", "starts_at": "2027-01-11T08:00:00+01:00"},
+        {"slot_id": "2027-01-25-am", "starts_at": "2027-01-25T08:00:00+01:00"}
+      ],
+      "arrival_window": {"opens_before": "PT0M", "closes_after": "PT4H"},
+      "contest_window": "P2D",
+      "withdrawal": {"rule": "eu-2011-83-art9", "jurisdiction": "DE-BE", "tz": "Europe/Berlin"},
+      "instrument": {"type": "mastercard_extended_authorization", "backs": "balance"},
+      "on_instrument_lapse": {"fallback": "agreed_fee"},
+      "no_show": {"fee": {"amount": 15000, "currency": "EUR"}, "grace_period": "PT30M",
+                  "attendance_recorded_by": "https://attest.example/.well-known/attendance"}
+    },
+    {
+      "offer_id": "local-move",
+      "business": "movers-columbus.example",
+      "trade": "movers (contract signed at the customer's home after an in-home estimate)",
+      "place": "Columbus, Ohio, United States",
+      "price": {"amount": 160000, "currency": "USD"},
+      "deposit_amount": 20000,
+      "slots": [
+        {"slot_id": "2027-01-12-am", "starts_at": "2027-01-12T08:00:00-05:00"},
+        {"slot_id": "2027-02-02-am", "starts_at": "2027-02-02T08:00:00-05:00"}
+      ],
+      "arrival_window": {"opens_before": "PT0M", "closes_after": "PT4H"},
+      "contest_window": "P2D",
+      "withdrawal": {"rule": "us-16cfr429", "jurisdiction": "US-OH", "tz": "America/New_York"},
+      "instrument": {"type": "mastercard_extended_authorization", "backs": "no_show_fee"},
+      "on_instrument_lapse": {"renew": "a new authorization for the same amount, placed before the old one lapses"},
+      "no_show": {"fee": {"amount": 15000, "currency": "USD"}, "grace_period": "PT1H",
+                  "attendance_recorded_by": "https://attest.example/.well-known/attendance"}
+    },
+    {
+      "offer_id": "event-hire",
+      "business": "venue-lisbon.example",
+      "trade": "event venue",
+      "place": "Lisbon, Portugal",
+      "price": {"amount": 200000, "currency": "EUR"},
+      "deposit_amount": 50000,
+      "slots": [
+        {"slot_id": "2027-01-30-eve", "starts_at": "2027-01-30T19:00:00+00:00"},
+        {"slot_id": "2027-02-06-eve", "starts_at": "2027-02-06T19:00:00+00:00"}
+      ],
+      "arrival_window": {"opens_before": "PT0M", "closes_after": "PT1H"},
+      "contest_window": "P1D",
+      "withdrawal": {"rule": "none", "jurisdiction": "PT", "tz": "Europe/Lisbon",
+                     "basis": "Directive 2011/83/EU Art. 16(l): leisure services booked for a specific date"},
+      "instrument": null,
+      "on_instrument_lapse": null,
+      "no_show": {"fee": {"amount": 50000, "currency": "EUR"}, "grace_period": "PT1H",
+                  "attendance_recorded_by": "https://attest.example/.well-known/attendance"}
+    }
+  ]
+}

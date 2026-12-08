@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pre-commit run --all-files --show-diff-on-failure
+      - run: pytest -q
+      - run: bsk vectors
+      - run: bsk mcp --stdio "python -m reference_server.server --now 2026-12-18T10:00:00+01:00"
+      - name: bsk schemas (expected to report the ACP and UCP gaps, exit 1)
+        run: |
+          set +e
+          bsk schemas; rc=$?
+          test "$rc" -eq 1

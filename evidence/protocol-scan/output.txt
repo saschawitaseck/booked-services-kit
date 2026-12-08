@@ -1,0 +1,34 @@
+== 1. The instants the job implies
+withdrawal period ends (exclusive): Tue 05 Jan 2027 00:00 Berlin (14 calendar days alone would say Fri 01 Jan, a public holiday; Reg. 1182/71 Art. 3(4) moves it to the next working day)
+F = max(window close + 48 h contest, withdrawal end) = Wed 13 Jan 2027 12:00 Berlin
+if the job is moved two weeks to Mon 25 Jan: F = Wed 27 Jan 2027 12:00 Berlin
+
+== 2. UCP: deposit + balance as a payment term
+amount.json shape: "integer"
+deposit now + balance after the job: valid
+same term + withdrawal_deadline + final_not_before: valid (open schema: accepted as unknown keys; no UCP field has these meanings)
+UCP property names (330 distinct across all schemas) containing: {'withdrawal_deadline': [], 'final_not_before': [], 'reschedule': [], 'no_show': [], 'cancellation_fee': [], 'expires_at': ['expires_at'], 'due_at': ['due_at'], 'hold_id': []}
+
+== 3. ACP (2026-04-17): the delegated payment allowance
+reason enum: ['one_time'] | additionalProperties: False
+one_time allowance for the full price, expiring at F: valid
+an allowance for two charges (deposit, then balance): INVALID: 'deposit_and_balance' is not one of ['one_time']
+one_time + a second amount field: INVALID: Additional properties are not allowed ('balance_amount' was unexpected)
+ACP checkout schema mentions: {'withdraw': False, 'reschedul': False, 'no_show': False, 'deposit': False, 'appointment': False, 'service_date': False, 'cancellation_fee': False}
+
+== 4. AP2 (e1ea56d): the payment request item
+PaymentItem.refund_period: int default 30 | The refund duration for this item, in days.
+refund_period=14 accepted: 14 -> booked + 14 days = Fri 01 Jan | the law's instant is Mon 04 Jan (end of day)
+AP2 mandate expiry fields: ['intent_expiry', 'cart_expiry']
+CartMandate docstring on expiry: []
+
+== 5. USP (c941ac7): the scheduling protocol's own vectors
+usp_check vectors: ['vectors: ok (0 known issue(s))']
+  '### 4.2 Hold': line 2429
+  '#### 5.3.6 Reschedule Booking': line 3562
+  '#### 8.5.7 Deposit and Refund Rules': line 7074
+  '#### 11.1.4 Cancellation Fee Waiver': line 9968
+  vectors on deposits: ['106-ucp-native-fixed-deposit.json', '107-ucp-native-percentage-deposit.json']
+  vectors on withdrawal: ['bq-flow-withdrawal-waiver-acknowledgement.json']
+  'no-show' / 'no_show' occurrences in specification.md: 25
+  'final_not_before' or 'finality' in USP: False

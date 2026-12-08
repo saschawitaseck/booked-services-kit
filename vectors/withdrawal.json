@@ -1,0 +1,93 @@
+{
+ "kind": "withdrawal",
+ "cases": [
+  {
+   "name": "eu_14_days_land_on_new_year",
+   "note": "18 Dec + 14 = Fri 1 Jan (holiday), Sat, Sun: Reg. 1182/71 Art. 3(4) gives end of Mon 4 Jan",
+   "rule": "eu-2011-83-art9",
+   "concluded_at": "2026-12-18T10:00:00+01:00",
+   "jurisdiction": "DE-BE",
+   "tz": "Europe/Berlin",
+   "expect": {
+    "ends": "2027-01-05T00:00:00+01:00"
+   }
+  },
+  {
+   "name": "eu_plain_weekday",
+   "note": "Wed 10 Mar + 14 = Wed 24 Mar, a working day",
+   "rule": "eu-2011-83-art9",
+   "concluded_at": "2027-03-10T09:00:00+01:00",
+   "jurisdiction": "DE-BE",
+   "tz": "Europe/Berlin",
+   "expect": {
+    "ends": "2027-03-25T00:00:00+01:00"
+   }
+  },
+  {
+   "name": "eu_berlin_womens_day",
+   "note": "22 Feb + 14 = Mon 8 Mar, Frauentag (a holiday in Berlin, not Bavaria): ends with Tue 9 Mar",
+   "rule": "eu-2011-83-art9",
+   "concluded_at": "2027-02-22T12:00:00+01:00",
+   "jurisdiction": "DE-BE",
+   "tz": "Europe/Berlin",
+   "expect": {
+    "ends": "2027-03-10T00:00:00+01:00"
+   }
+  },
+  {
+   "name": "eu_same_contract_in_munich",
+   "note": "the same dates in Bavaria: 8 Mar is a working day there",
+   "rule": "eu-2011-83-art9",
+   "concluded_at": "2027-02-22T12:00:00+01:00",
+   "jurisdiction": "DE-BY",
+   "tz": "Europe/Berlin",
+   "expect": {
+    "ends": "2027-03-09T00:00:00+01:00"
+   }
+  },
+  {
+   "name": "us_presidents_day",
+   "note": "Thu 11 Feb: Fri 12, Sat 13, (Sun 14, Mon 15 skipped), Tue 16",
+   "rule": "us-16cfr429",
+   "concluded_at": "2027-02-11T15:00:00-05:00",
+   "jurisdiction": "US-OH",
+   "tz": "America/New_York",
+   "expect": {
+    "ends": "2027-02-17T00:00:00-05:00"
+   }
+  },
+  {
+   "name": "us_saturday_counts",
+   "note": "Thu 4 Mar: Fri 5, Sat 6, (Sun 7 skipped), Mon 8",
+   "rule": "us-16cfr429",
+   "concluded_at": "2027-03-04T11:00:00-05:00",
+   "jurisdiction": "US-OH",
+   "tz": "America/New_York",
+   "expect": {
+    "ends": "2027-03-09T00:00:00-05:00"
+   }
+  },
+  {
+   "name": "us_day_is_the_buyers_local_day",
+   "note": "03:30 UTC on 19 Dec is still Fri 18 Dec in Ohio; counting from the UTC date gives Thu 24 Dec",
+   "rule": "us-16cfr429",
+   "concluded_at": "2026-12-19T03:30:00+00:00",
+   "jurisdiction": "US-OH",
+   "tz": "America/New_York",
+   "expect": {
+    "ends": "2026-12-23T00:00:00-05:00"
+   }
+  },
+  {
+   "name": "no_statutory_right",
+   "note": "leisure service booked for a specific date, Directive 2011/83/EU Art. 16(l)",
+   "rule": "none",
+   "concluded_at": "2026-12-18T10:00:00+00:00",
+   "jurisdiction": "PT",
+   "tz": "Europe/Lisbon",
+   "expect": {
+    "ends": null
+   }
+  }
+ ]
+}
