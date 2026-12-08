@@ -111,6 +111,40 @@ def ohio_slipped(**kw):
     return _set(r, kw)
 
 
+def venue(booking_id, starts_at, tz, jurisdiction, currency, deposit, price, event_tz=True, **kw):
+    """Event venue hired for one evening: 18:00 (18:30 in Melbourne) for 5 h, 2-day contest
+    window, no withdrawal right, nothing held to back the payment. `tz` is the venue's zone;
+    event_tz=False leaves timing.tz out."""
+    timing = {
+        "starts_at": starts_at,
+        "arrival_window": {"opens_before": "PT0M", "closes_after": "PT5H"},
+        "contest_window": "P2D",
+    }
+    if event_tz:
+        timing["tz"] = tz
+    r = {
+        "booking_id": booking_id,
+        "concluded_at": kw.pop("concluded_at"),
+        "price": {"amount": price, "currency": currency},
+        "timing": timing,
+        "withdrawal": {"rule": "none", "jurisdiction": jurisdiction, "tz": tz, "deadline": None},
+        "payment": {
+            "schedules": [
+                {"kind": "deposit", "amount": deposit, "due_at": kw.pop("booked_at")},
+                {"kind": "balance", "amount": price - deposit, "due_at": kw.pop("balance_due")},
+            ],
+            "instrument": None,
+            "on_instrument_lapse": None,
+        },
+        "no_show": {
+            "fee": {"amount": deposit, "currency": currency},
+            "grace_period": "PT1H",
+            "attendance_recorded_by": ATTEST,
+        },
+    }
+    return _set(r, kw)
+
+
 ok = {"ok": True}
 bad = {"ok": False}
 
@@ -227,7 +261,7 @@ booking = {
         {
             "name": "stated_f_later_is_a_valid_floor",
             "record": kitchen(final_not_before="2027-01-14T12:00:00+01:00"),
-            "expect": {"F": "2027-01-14T12:00:00+01:00", "rules": {"F1 final_not_before": ok}},
+            "expect": {"effective_F": "2027-01-14T12:00:00+01:00", "rules": {"F1 final_not_before": ok}},
         },
         {
             "name": "balance_due_before_the_job",
@@ -296,6 +330,67 @@ booking = {
                 "F": "2027-03-13T20:00:00+00:00",
                 "rules": {"R3 instrument": {"ok": True, "outcome": "covered"}},
             },
+        },
+        {
+            "name": "austin_spring_forward_contest_window_is_47_hours",
+            "note": "Austin venue, evening of Fri 12 Mar 2027, closes 23:00 -06:00. Clocks go forward Sun 14 Mar "
+            "02:00, so two calendar days are 47 hours: F Sun 14 Mar 23:00 -05:00. Counting 48 hours gives Mon 15 "
+            "Mar 00:00 -05:00.",
+            "record": venue(
+                "bk_austin",
+                "2027-03-12T18:00:00-06:00",
+                "America/Chicago",
+                "US-TX",
+                "USD",
+                80000,
+                320000,
+                concluded_at="2027-02-01T10:00:00-06:00",
+                booked_at="2027-02-01T10:00:00-06:00",
+                balance_due="2027-03-12T23:00:00-06:00",
+                final_not_before="2027-03-14T23:00:00-05:00",
+            ),
+            "expect": {"F": "2027-03-14T23:00:00-05:00", "rules": {"F1 final_not_before": ok}},
+        },
+        {
+            "name": "melbourne_fall_back_contest_window_is_49_hours",
+            "note": "Melbourne venue, evening of Fri 2 Apr 2027, closes 23:30 +11:00. Clocks go back Sun 4 Apr 03:00, "
+            "so two "
+            "calendar days are 49 hours: F Sun 4 Apr 23:30 +10:00. Counting 48 hours gives 22:30 +10:00.",
+            "record": venue(
+                "bk_melbourne",
+                "2027-04-02T18:30:00+11:00",
+                "Australia/Melbourne",
+                "AU-VIC",
+                "AUD",
+                76000,
+                380000,
+                concluded_at="2027-02-01T10:00:00+11:00",
+                booked_at="2027-02-01T10:00:00+11:00",
+                balance_due="2027-04-02T23:30:00+11:00",
+                final_not_before="2027-04-04T23:30:00+10:00",
+            ),
+            "expect": {"F": "2027-04-04T23:30:00+10:00", "rules": {"F1 final_not_before": ok}},
+        },
+        {
+            "name": "austin_without_event_zone_days_are_24_hours",
+            "note": "Same Austin evening, but the record has no timing.tz. Without a zone the contest window's days "
+            "are 24 "
+            "hours each, so F is Mon 15 Mar 00:00 -05:00, one hour later than with the zone.",
+            "record": venue(
+                "bk_austin_no_tz",
+                "2027-03-12T18:00:00-06:00",
+                "America/Chicago",
+                "US-TX",
+                "USD",
+                80000,
+                320000,
+                event_tz=False,
+                concluded_at="2027-02-01T10:00:00-06:00",
+                booked_at="2027-02-01T10:00:00-06:00",
+                balance_due="2027-03-12T23:00:00-06:00",
+                final_not_before="2027-03-15T00:00:00-05:00",
+            ),
+            "expect": {"F": "2027-03-15T00:00:00-05:00", "rules": {"F1 final_not_before": ok}},
         },
     ],
 }

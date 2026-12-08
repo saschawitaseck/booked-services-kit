@@ -329,7 +329,7 @@
     "final_not_before": "2027-01-14T12:00:00+01:00"
    },
    "expect": {
-    "F": "2027-01-14T12:00:00+01:00",
+    "effective_F": "2027-01-14T12:00:00+01:00",
     "rules": {
      "F1 final_not_before": {
       "ok": true
@@ -787,6 +787,185 @@
      "R3 instrument": {
       "ok": true,
       "outcome": "covered"
+     }
+    }
+   }
+  },
+  {
+   "name": "austin_spring_forward_contest_window_is_47_hours",
+   "note": "Austin venue, evening of Fri 12 Mar 2027, closes 23:00 -06:00. Clocks go forward Sun 14 Mar 02:00, so two calendar days are 47 hours: F Sun 14 Mar 23:00 -05:00. Counting 48 hours gives Mon 15 Mar 00:00 -05:00.",
+   "record": {
+    "booking_id": "bk_austin",
+    "concluded_at": "2027-02-01T10:00:00-06:00",
+    "price": {
+     "amount": 320000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-03-12T18:00:00-06:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT5H"
+     },
+     "contest_window": "P2D",
+     "tz": "America/Chicago"
+    },
+    "withdrawal": {
+     "rule": "none",
+     "jurisdiction": "US-TX",
+     "tz": "America/Chicago",
+     "deadline": null
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 80000,
+       "due_at": "2027-02-01T10:00:00-06:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 240000,
+       "due_at": "2027-03-12T23:00:00-06:00"
+      }
+     ],
+     "instrument": null,
+     "on_instrument_lapse": null
+    },
+    "no_show": {
+     "fee": {
+      "amount": 80000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-03-14T23:00:00-05:00"
+   },
+   "expect": {
+    "F": "2027-03-14T23:00:00-05:00",
+    "rules": {
+     "F1 final_not_before": {
+      "ok": true
+     }
+    }
+   }
+  },
+  {
+   "name": "melbourne_fall_back_contest_window_is_49_hours",
+   "note": "Melbourne venue, evening of Fri 2 Apr 2027, closes 23:30 +11:00. Clocks go back Sun 4 Apr 03:00, so two calendar days are 49 hours: F Sun 4 Apr 23:30 +10:00. Counting 48 hours gives 22:30 +10:00.",
+   "record": {
+    "booking_id": "bk_melbourne",
+    "concluded_at": "2027-02-01T10:00:00+11:00",
+    "price": {
+     "amount": 380000,
+     "currency": "AUD"
+    },
+    "timing": {
+     "starts_at": "2027-04-02T18:30:00+11:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT5H"
+     },
+     "contest_window": "P2D",
+     "tz": "Australia/Melbourne"
+    },
+    "withdrawal": {
+     "rule": "none",
+     "jurisdiction": "AU-VIC",
+     "tz": "Australia/Melbourne",
+     "deadline": null
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 76000,
+       "due_at": "2027-02-01T10:00:00+11:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 304000,
+       "due_at": "2027-04-02T23:30:00+11:00"
+      }
+     ],
+     "instrument": null,
+     "on_instrument_lapse": null
+    },
+    "no_show": {
+     "fee": {
+      "amount": 76000,
+      "currency": "AUD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-04-04T23:30:00+10:00"
+   },
+   "expect": {
+    "F": "2027-04-04T23:30:00+10:00",
+    "rules": {
+     "F1 final_not_before": {
+      "ok": true
+     }
+    }
+   }
+  },
+  {
+   "name": "austin_without_event_zone_days_are_24_hours",
+   "note": "Same Austin evening, but the record has no timing.tz. Without a zone the contest window's days are 24 hours each, so F is Mon 15 Mar 00:00 -05:00, one hour later than with the zone.",
+   "record": {
+    "booking_id": "bk_austin_no_tz",
+    "concluded_at": "2027-02-01T10:00:00-06:00",
+    "price": {
+     "amount": 320000,
+     "currency": "USD"
+    },
+    "timing": {
+     "starts_at": "2027-03-12T18:00:00-06:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT5H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "none",
+     "jurisdiction": "US-TX",
+     "tz": "America/Chicago",
+     "deadline": null
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 80000,
+       "due_at": "2027-02-01T10:00:00-06:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 240000,
+       "due_at": "2027-03-12T23:00:00-06:00"
+      }
+     ],
+     "instrument": null,
+     "on_instrument_lapse": null
+    },
+    "no_show": {
+     "fee": {
+      "amount": 80000,
+      "currency": "USD"
+     },
+     "grace_period": "PT1H",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-03-15T00:00:00-05:00"
+   },
+   "expect": {
+    "F": "2027-03-15T00:00:00-05:00",
+    "rules": {
+     "F1 final_not_before": {
+      "ok": true
      }
     }
    }

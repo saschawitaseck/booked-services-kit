@@ -10,6 +10,8 @@ This kit is a runnable check for that lifecycle. Point it at any MCP server or H
 
 > **F = max(arrival window close + contest window, withdrawal period end)**
 
+Days in the contest window are calendar days in the event's time zone (`timing.tz`): the same clock time N days later. Across a daylight-saving change that is not N × 24 hours. A two-day contest window after an Austin evening on Fri 12 Mar 2027 ends 47 hours later, on Sun 14 Mar 23:00 -05:00, because clocks go forward that weekend; in Melbourne, across Sun 4 Apr 2027, it is 49 hours. Without `timing.tz`, each day counts as 24 hours.
+
 F (`final_not_before`) is the earliest moment a booked sale can be final, so money can settle for good. Each of those terms moves F, and only F:
 
 - **F is a floor.** A business may state a later F, never an earlier one.
@@ -21,7 +23,7 @@ F (`final_not_before`) is the earliest moment a booked sale can be final, so mon
 ```
 git clone https://github.com/saschawitaseck/booked-services-kit && cd booked-services-kit
 python -m venv .venv && . .venv/bin/activate && pip install -e .     # Python 3.11+, mcp 2.x
-bsk vectors                                                       # 26 offline vectors
+bsk vectors                                                       # 29 offline vectors
 bsk mcp --stdio "python -m reference_server.server --now 2026-12-18T10:00:00+01:00"
 bsk schemas                                                       # ACP and UCP, offline
 ```
@@ -61,12 +63,13 @@ Each of these is a vector in `vectors/` and fails if the rule is implemented the
 - **Ohio.** A job sold at the customer's home on Thu 11 Feb 2027. The US cooling-off rule (16 CFR 429: three business days for door-to-door sales of $25 or more at the buyer's residence) counts Saturdays but skips Sundays and federal holidays, here Mon 15 Feb (Presidents' Day, Washington's Birthday), so the right ends at midnight on Tue 16 Feb. Counted from the UTC date instead of the buyer's local date, a late-evening sale gets a deadline one day too late.
 - **The slipped closing.** Same Ohio job, paid by card online with a 30-day extended authorization from 11 Feb 15:00, which lasts until Sat 13 Mar. Install Tue 23 Feb gives F = Thu 25 Feb 12:00. Then the customer's home closing slips and the install moves to Tue 16 Mar, so F becomes Thu 18 Mar 12:00, after the authorization lapses. The same booking passes at conversion and, with no renewal or fallback in its terms, is rejected after the reschedule. With a renewal clause it passes only if the move is announced before 13 Mar; after that renewal is no longer possible and only an agreed-fee fallback saves it.
 - **Instants, not clock times.** An expiry stated as 15:00 -05:00 and an F stated as 20:00 UTC are the same moment. Compared as text, the expiry looks five hours short of F and a valid hold is rejected.
+- **Daylight saving.** An Austin venue evening on Fri 12 Mar 2027 closes at 23:00 -06:00; clocks go forward on Sun 14 Mar, so the two-day contest window is 47 hours and F is Sun 14 Mar 23:00 -05:00. A Melbourne evening on Fri 2 Apr 2027, across clocks going back on Sun 4 Apr, gives 49 hours. Counting 48 hours is an hour off in both, in opposite directions. A third vector has the Austin record without `timing.tz`, where each day is 24 hours.
 
 ## Results
 
-Last run, 8 Dec 2026, from a clean clone (Python 3.13 and 3.11, mcp 2.3.0; `pytest -q`: 49 passed):
+Last run, 8 Dec 2026, from a clean clone (Python 3.13 and 3.11, mcp 2.3.0; `pytest -q`: 55 passed):
 
-- `bsk vectors`: **26 of 26 pass.**
+- `bsk vectors`: **29 of 29 pass.**
 - Reference server, for the kitchen fitter, the movers and the venue: **32 of 32 checks pass** over MCP stdio and over MCP Streamable HTTP, and **27 of 27** over plain HTTP (no tool list there, so no T0 checks).
 - **Ten deliberately broken copies of the reference server** (`--fault`), one mistake each: every one fails exactly the rule it breaks and nothing else (`tests/test_reference_server.py`).
 - `bsk schemas`, against the published schemas:

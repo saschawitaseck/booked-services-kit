@@ -74,3 +74,34 @@ def test_counting_from_the_utc_date_is_one_day_late(monkeypatch):
     assert rows["us_day_is_the_buyers_local_day"] == [
         "ends: expected 2026-12-23T00:00:00-05:00, got 2026-12-24T00:00:00-05:00"
     ]
+
+
+def test_vectors_fail_when_contest_days_are_24_hours(monkeypatch):
+    """Count the contest window in exact 24-hour days and the daylight-saving vectors fail."""
+    monkeypatch.setattr(rules, "add_calendar", lambda dt, iso, tz: dt + rules.duration(iso))
+    failed = {name for _, name, errs in run_dir() if errs}
+    assert failed == {
+        "austin_spring_forward_contest_window_is_47_hours",
+        "melbourne_fall_back_contest_window_is_49_hours",
+    }
+
+
+def test_wall_times_resolve_like_temporal_compatible():
+    """Gap: skipped 02:30 on 14 Mar 2027 in Chicago moves forward to 03:30 -05:00.
+    Overlap: repeated 02:30 on 4 Apr 2027 in Melbourne takes the earlier instant, +11:00.
+    Midnight gap: Santiago skips 00:00-01:00 on 5 Sep 2027, so 00:30 moves to 01:30 -03:00."""
+    z = rules.ZoneInfo
+
+    def got(s, tz):
+        return rules.resolve_wall(rules.datetime.fromisoformat(s), z(tz)).astimezone(z(tz)).isoformat()
+
+    assert got("2027-03-14T02:30", "America/Chicago") == "2027-03-14T03:30:00-05:00"
+    assert got("2027-04-04T02:30", "Australia/Melbourne") == "2027-04-04T02:30:00+11:00"
+    assert got("2027-09-05T00:30", "America/Santiago") == "2027-09-05T01:30:00-03:00"
+
+
+def test_hours_in_the_contest_window_stay_exact():
+    """PT48H is 48 hours even across a clock change; only the D part is calendar days."""
+    close = rules.instant("2027-03-12T23:00:00-06:00")
+    assert rules.add_calendar(close, "PT48H", "America/Chicago") == rules.instant("2027-03-14T23:00:00-06:00")
+    assert rules.add_calendar(close, "P2D", "America/Chicago") == rules.instant("2027-03-14T23:00:00-05:00")

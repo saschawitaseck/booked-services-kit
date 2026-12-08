@@ -9,7 +9,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from .rules import Result, check_booking, check_restatement, effective_f, instant, withdrawal_end
+from .rules import Result, check_booking, check_restatement, derived_f, effective_f, instant, withdrawal_end
 
 DEFAULT_DIR = Path(__file__).resolve().parent.parent / "vectors"
 
@@ -28,6 +28,14 @@ def _compare(results: list[Result], expect: dict) -> list[str]:
     return errs
 
 
+def _f_errs(rec: dict, exp: dict) -> list[str]:
+    errs = []
+    for key, fn in (("F", derived_f), ("effective_F", effective_f)):
+        if key in exp and fn(rec) != instant(exp[key]):
+            errs.append(f"{key}: expected {exp[key]}, got {fn(rec).isoformat()}")
+    return errs
+
+
 def run_case(kind: str, case: dict) -> list[str]:
     exp = case["expect"]
     if kind == "withdrawal":
@@ -36,14 +44,14 @@ def run_case(kind: str, case: dict) -> list[str]:
         return [] if got == want else [f"ends: expected {exp['ends']}, got {got.isoformat() if got else None}"]
     if kind == "booking":
         errs = _compare(check_booking(case["record"]), exp)
-        if "F" in exp and effective_f(case["record"]) != instant(exp["F"]):
-            errs.append(f"F: expected {exp['F']}, got {effective_f(case['record']).isoformat()}")
+        # "F" is the F the runner derives (a floor), not the stated final_not_before; a case can
+        # also pin "effective_F", the later of the stated and the derived F
+        errs += _f_errs(case["record"], exp)
         return errs
     if kind == "restatement":
         made = datetime.fromisoformat(case["made_at"]) if case.get("made_at") else None
         errs = _compare(check_restatement(case["before"], case["after"], made), exp)
-        if "F" in exp and effective_f(case["after"]) != instant(exp["F"]):
-            errs.append(f"F: expected {exp['F']}, got {effective_f(case['after']).isoformat()}")
+        errs += _f_errs(case["after"], exp)
         return errs
     raise ValueError(f"unknown vector kind {kind!r}")
 

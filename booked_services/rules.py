@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 import holidays
@@ -47,6 +47,16 @@ class Result:
     ok: bool
     detail: str
     data: dict = field(default_factory=dict)
+
+
+def duration_parts(s: str) -> tuple[int, timedelta]:
+    """(days, exact time part). Days are kept apart from hours because a day is a
+    calendar day, not always 24 hours (see add_calendar)."""
+    m = _DUR.match(s or "")
+    if not m or s == "P":
+        raise ValueError(f"unsupported ISO 8601 duration {s!r}")
+    d, h, mi, se = (int(x or 0) for x in m.groups())
+    return d, timedelta(hours=h, minutes=mi, seconds=se)
 
 
 def duration(s: str) -> timedelta:
@@ -123,8 +133,47 @@ def window_close(timing: dict) -> datetime:
     return instant(timing["starts_at"]) + duration(timing["arrival_window"]["closes_after"])
 
 
+def resolve_wall(wall: datetime, zone: ZoneInfo) -> datetime:
+    """The instant of a naive wall-clock time in `zone`, resolved like Temporal's
+    ZonedDateTime with disambiguation "compatible" (the default): a wall time that
+    occurs twice (clocks go back) takes the earlier instant; a wall time that never
+    occurs (clocks go forward) is read with the offset in effect before the change,
+    which moves it forward by the gap.
+    https://tc39.es/proposal-temporal/docs/zoneddatetime.html#disambiguation
+    Python's PEP 495 fold is not consulted here: both candidate offsets are tried, so the
+    result does not depend on the fold of `wall`.
+    """
+    as_utc = wall.replace(tzinfo=UTC)
+    # Offsets in effect within a day on either side. No zone changes its offset twice
+    # within 24 hours, so this sees both sides of any gap or overlap.
+    offsets = {(as_utc + timedelta(hours=h)).astimezone(zone).utcoffset() for h in range(-24, 25)}
+    valid = {as_utc - o for o in offsets if (as_utc - o).astimezone(zone).replace(tzinfo=None) == wall}
+    if valid:
+        return min(valid)  # one instant, or the earlier of the two
+    before = (as_utc - timedelta(hours=24)).astimezone(zone).utcoffset()
+    return as_utc - before  # in the gap: pre-transition offset
+
+
+def add_calendar(dt: datetime, iso: str, tz: str | None) -> datetime:
+    """dt plus an ISO 8601 duration, with days as calendar days in `tz`: same wall-clock
+    time N days later, however many hours that is. ISO 8601 calls weeks and days nominal
+    durations, and RFC 5545 s.3.3.6 says a day's length "depends on its position in the
+    calendar" across a daylight-saving change, so P2D is 47 or 49 hours, not 48. Hours,
+    minutes and seconds stay exact and are added after the days (RFC 5545: greatest unit
+    first). The result is expressed in `tz`. Without `tz`, days are 24 hours and the result
+    keeps dt's offset."""
+    days, exact = duration_parts(iso)
+    if not tz or not days:
+        return dt + timedelta(days=days) + exact
+    zone = ZoneInfo(tz)
+    wall = dt.astimezone(zone).replace(tzinfo=None) + timedelta(days=days)
+    return (resolve_wall(wall, zone) + exact).astimezone(zone)
+
+
 def derived_f(rec: dict) -> datetime:
-    f = window_close(rec["timing"]) + duration(rec["timing"]["contest_window"])
+    """F = max(arrival window close + contest window, withdrawal period end). The contest
+    window's days are calendar days in the event's zone, timing.tz."""
+    f = add_calendar(window_close(rec["timing"]), rec["timing"]["contest_window"], rec["timing"].get("tz"))
     wd = (rec.get("withdrawal") or {}).get("deadline")
     return max(f, instant(wd)) if wd else f
 
