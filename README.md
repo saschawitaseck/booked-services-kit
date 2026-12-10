@@ -125,4 +125,4 @@ This kit is the cross-protocol layer. The detailed UCP fixtures and checks it bu
 
 `pip install -e ".[dev]" && pre-commit run --all-files && pytest -q`. New vectors are the most useful contribution: a case from your trade or your country that the rules get wrong.
 
-Made in Berlin by Sascha Witaseck ([Carver](https://meetcarver.com)). Licensed under Apache-2.0 (see `LICENSE` and `NOTICE`); the vendored schemas keep their own Apache-2.0 licenses, see `vendor/NOTICE.md`.
+Made by Sascha Witaseck, who is building [Carver](https://meetcarver.com). Licensed under Apache-2.0 (see `LICENSE` and `NOTICE`); the vendored schemas keep their own Apache-2.0 licenses, see `vendor/NOTICE.md`.
