@@ -5,9 +5,9 @@ Pinned, vendored copies (see vendor/NOTICE.md):
   ACP spec/2026-04-17  openapi.delegate_payment.yaml, the delegated payment `Allowance`  (commit 7fdd78d)
   UCP                  common/types/payment_term.json and what it references        (commit 72d6977)
 
-The example is the Berlin kitchen job from vectors/: booked Fri 18 Dec 2026,
+The example is the kitchen job in Austria from vectors/: booked Fri 18 Dec 2026,
 fitted Mon 11 Jan 2027 08:00-12:00, 20% deposit at booking, balance after the
-job, 48 h to contest. F = Wed 13 Jan 2027 12:00 Berlin.
+job, 48 h to contest. F = Wed 13 Jan 2027 12:00 +01:00.
 """
 
 from __future__ import annotations

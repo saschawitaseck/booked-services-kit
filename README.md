@@ -2,7 +2,7 @@
 
 A booked service (a kitchen fitter, a moving crew, a venue) has one date that decides everything after checkout: the earliest moment the sale can be final. Call it **F**. The deposit, the legal withdrawal period, a rescheduled visit and a no-show all move it. No protocol we checked carries F: not UCP, ACP or AP2, and not Wix's USP, which does model holds, deposits, reschedules and no-shows (pinned commits, read 8 Dec 2026; [table below](#what-each-protocol-covers-today)).
 
-This kit is a runnable check for that lifecycle. Point it at any MCP server or HTTP booking API and it reports pass or fail for each rule below. It ships with a reference MCP server (three sample businesses in Berlin, Ohio and Lisbon), language-neutral JSON test vectors, and an offline check against the published ACP and UCP schemas.
+This kit is a runnable check for that lifecycle. Point it at any MCP server or HTTP booking API and it reports pass or fail for each rule below. It ships with a reference MCP server (three sample businesses in Austria, Ohio and Lisbon), language-neutral JSON test vectors, and an offline check against the published ACP and UCP schemas.
 
 ![Quick start, then one caught failure](docs/demo.gif)
 
@@ -60,8 +60,8 @@ H1 counts any refused second hold as a pass. It can't tell a stranger's second h
 
 Each of these is a vector in `vectors/` and fails if the rule is implemented the obvious way:
 
-- **New Year.** A Berlin job booked Fri 18 Dec 2026. 14 days lands on Fri 1 Jan, a public holiday, then a weekend. Under Reg. 1182/71 Art. 3(4) the period runs to the end of Mon 4 Jan. "14 days" as a number gives the wrong day.
-- **Berlin vs Munich.** Booked Mon 22 Feb 2027: day 14 is Mon 8 Mar, Frauentag, a public holiday in Berlin (and Mecklenburg-Vorpommern) but not in Bavaria. The same contract ends a day later in Berlin than in Munich. A country code is not enough.
+- **New Year.** A job in Austria booked Fri 18 Dec 2026. 14 days lands on Fri 1 Jan, a public holiday, then a weekend. Under Reg. 1182/71 Art. 3(4) the period runs to the end of Mon 4 Jan. "14 days" as a number gives the wrong day.
+- **Bavaria vs Saxony.** Booked Wed 23 Dec 2026: day 14 is Wed 6 Jan 2027, Epiphany, a public holiday in Bavaria (and Baden-Württemberg and Saxony-Anhalt) but not in Saxony. The same contract ends a day later in Bavaria than in Saxony. A country code is not enough.
 - **Ohio.** A job sold at the customer's home on Thu 11 Feb 2027. The US cooling-off rule (16 CFR 429: three business days for door-to-door sales of $25 or more at the buyer's residence) counts Saturdays but skips Sundays and federal holidays, here Mon 15 Feb (Presidents' Day, Washington's Birthday), so the right ends at midnight on Tue 16 Feb. Counted from the UTC date instead of the buyer's local date, a late-evening sale gets a deadline one day too late.
 - **The slipped closing.** Same Ohio job, paid by card online with a 30-day extended authorization from 11 Feb 15:00, which lasts until Sat 13 Mar. Install Tue 23 Feb gives F = Thu 25 Feb 12:00. Then the customer's home closing slips and the install moves to Tue 16 Mar, so F becomes Thu 18 Mar 12:00, after the authorization lapses. The same booking passes at conversion and, with no renewal or fallback in its terms, is rejected after the reschedule. With a renewal clause it passes only if the move is announced before 13 Mar; after that renewal is no longer possible and only an agreed-fee fallback saves it.
 - **Instants, not clock times.** An expiry stated as 15:00 -05:00 and an F stated as 20:00 UTC are the same moment. Compared as text, the expiry looks five hours short of F and a valid hold is rejected.
@@ -107,7 +107,7 @@ USP, Wix's scheduling protocol, already carries holds, deposits, reschedules and
 
 | Business | Withdrawal rule | Payment |
 | --- | --- | --- |
-| Kitchen fitter, Berlin | EU 14 days (Directive 2011/83/EU Art. 9) | 20% deposit, balance after the job, 30-day extended card authorization for the balance; falls back to the agreed fee if it lapses |
+| Kitchen fitter, Austria | EU 14 days (Directive 2011/83/EU Art. 9) | 20% deposit, balance after the job, 30-day extended card authorization for the balance; falls back to the agreed fee if it lapses |
 | Movers, Columbus, Ohio (contract signed at the customer's home) | US 3 business days (16 CFR 429) | deposit, balance on the day, 30-day extended card authorization for the no-show fee; renewed before it lapses |
 | Event venue, Lisbon | none, on the sample's assumption that Art. 16(l) applies (leisure services booked for a specific date) | deposit, balance on the night; nothing held |
 

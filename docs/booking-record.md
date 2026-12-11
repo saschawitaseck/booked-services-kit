@@ -13,9 +13,9 @@
     "starts_at": "2027-01-11T08:00:00+01:00",
     "arrival_window": {"opens_before": "PT0M", "closes_after": "PT4H"},
     "contest_window": "P2D",
-    "tz": "Europe/Berlin"
+    "tz": "Europe/Vienna"
   },
-  "withdrawal": {"rule": "eu-2011-83-art9", "jurisdiction": "DE-BE", "tz": "Europe/Berlin",
+  "withdrawal": {"rule": "eu-2011-83-art9", "jurisdiction": "AT", "tz": "Europe/Vienna",
                  "deadline": "2027-01-05T00:00:00+01:00"},
   "payment": {
     "schedules": [
@@ -38,7 +38,7 @@
 | `restated_at` | When this version was made (set by `reschedule`). R3 uses it: renewal is only possible before the old instrument lapses. |
 | `timing` | The arrival window is `starts_at - opens_before` to `starts_at + closes_after`. `contest_window` runs from the window close. |
 | `timing.tz` | Optional, added after v0.1. The IANA time zone of the event, such as `America/Chicago`. Days in `contest_window` are calendar days in this zone: the same clock time N days later, which is 47 or 49 hours across a daylight-saving change. Without it, each day is 24 hours. `withdrawal.tz` is not used for this; it is the zone of the buyer or the law that sets the withdrawal deadline, which can differ from where the event happens. |
-| `withdrawal.rule` | `eu-2011-83-art9`, `us-16cfr429` or `none`. `jurisdiction` is ISO 3166 with an optional subdivision (`DE-BE`), because public holidays differ by region. `deadline` is exclusive: the first instant the right is gone. |
+| `withdrawal.rule` | `eu-2011-83-art9`, `us-16cfr429` or `none`. `jurisdiction` is ISO 3166 with an optional subdivision (`DE-BY`), because public holidays differ by region. `deadline` is exclusive: the first instant the right is gone. |
 | `payment.instrument` | What backs the commitment, or `null`. `type` is one of the authorization windows in `booked_services/rules.py` (see the README, Limits). A stated `expires_at` past the documented window for that type fails R3. |
 | `payment.on_instrument_lapse` | `{"renew": "<how>"}`, `{"fallback": "agreed_fee"}`, or `null`. |
 | `final_not_before` | F, stated by the business. The runner derives its own F and uses the later of the two. |

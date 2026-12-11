@@ -3,9 +3,9 @@
   "offers": [
     {
       "offer_id": "kitchen-fitting",
-      "business": "kitchen-fitter-berlin.example",
+      "business": "kitchen-fitter-austria.example",
       "trade": "kitchen fitter",
-      "place": "Berlin, Germany",
+      "place": "Austria",
       "price": {"amount": 120000, "currency": "EUR"},
       "deposit_amount": 24000,
       "slots": [
@@ -14,7 +14,7 @@
       ],
       "arrival_window": {"opens_before": "PT0M", "closes_after": "PT4H"},
       "contest_window": "P2D",
-      "withdrawal": {"rule": "eu-2011-83-art9", "jurisdiction": "DE-BE", "tz": "Europe/Berlin"},
+      "withdrawal": {"rule": "eu-2011-83-art9", "jurisdiction": "AT", "tz": "Europe/Vienna"},
       "instrument": {"type": "mastercard_extended_authorization", "backs": "balance"},
       "on_instrument_lapse": {"fallback": "agreed_fee"},
       "no_show": {"fee": {"amount": 15000, "currency": "EUR"}, "grace_period": "PT30M",

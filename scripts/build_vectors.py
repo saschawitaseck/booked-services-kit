@@ -10,7 +10,7 @@ ATTEST = "https://attest.example/.well-known/attendance"
 
 
 def kitchen(**kw):
-    """Berlin kitchen job: booked Fri 18 Dec 2026 10:00, fitted Mon 11 Jan 2027 08:00-12:00."""
+    """Kitchen job in Austria: booked Fri 18 Dec 2026 10:00, fitted Mon 11 Jan 2027 08:00-12:00."""
     r = {
         "booking_id": "bk_kitchen",
         "concluded_at": "2026-12-18T10:00:00+01:00",
@@ -22,8 +22,8 @@ def kitchen(**kw):
         },
         "withdrawal": {
             "rule": "eu-2011-83-art9",
-            "jurisdiction": "DE-BE",
-            "tz": "Europe/Berlin",
+            "jurisdiction": "AT",
+            "tz": "Europe/Vienna",
             "deadline": "2027-01-05T00:00:00+01:00",
         },
         "payment": {
@@ -156,8 +156,8 @@ withdrawal = {
             "note": "18 Dec + 14 = Fri 1 Jan (holiday), Sat, Sun: Reg. 1182/71 Art. 3(4) gives end of Mon 4 Jan",
             "rule": "eu-2011-83-art9",
             "concluded_at": "2026-12-18T10:00:00+01:00",
-            "jurisdiction": "DE-BE",
-            "tz": "Europe/Berlin",
+            "jurisdiction": "AT",
+            "tz": "Europe/Vienna",
             "expect": {"ends": "2027-01-05T00:00:00+01:00"},
         },
         {
@@ -165,27 +165,27 @@ withdrawal = {
             "note": "Wed 10 Mar + 14 = Wed 24 Mar, a working day",
             "rule": "eu-2011-83-art9",
             "concluded_at": "2027-03-10T09:00:00+01:00",
-            "jurisdiction": "DE-BE",
-            "tz": "Europe/Berlin",
+            "jurisdiction": "AT",
+            "tz": "Europe/Vienna",
             "expect": {"ends": "2027-03-25T00:00:00+01:00"},
         },
         {
-            "name": "eu_berlin_womens_day",
-            "note": "22 Feb + 14 = Mon 8 Mar, Frauentag (a holiday in Berlin, not Bavaria): ends with Tue 9 Mar",
+            "name": "eu_bavaria_epiphany",
+            "note": "23 Dec + 14 = Wed 6 Jan, Epiphany (a holiday in Bavaria, not Saxony): ends with Thu 7 Jan",
             "rule": "eu-2011-83-art9",
-            "concluded_at": "2027-02-22T12:00:00+01:00",
-            "jurisdiction": "DE-BE",
-            "tz": "Europe/Berlin",
-            "expect": {"ends": "2027-03-10T00:00:00+01:00"},
-        },
-        {
-            "name": "eu_same_contract_in_munich",
-            "note": "the same dates in Bavaria: 8 Mar is a working day there",
-            "rule": "eu-2011-83-art9",
-            "concluded_at": "2027-02-22T12:00:00+01:00",
+            "concluded_at": "2026-12-23T12:00:00+01:00",
             "jurisdiction": "DE-BY",
             "tz": "Europe/Berlin",
-            "expect": {"ends": "2027-03-09T00:00:00+01:00"},
+            "expect": {"ends": "2027-01-08T00:00:00+01:00"},
+        },
+        {
+            "name": "eu_same_contract_in_saxony",
+            "note": "the same dates in Saxony: 6 Jan is a working day there",
+            "rule": "eu-2011-83-art9",
+            "concluded_at": "2026-12-23T12:00:00+01:00",
+            "jurisdiction": "DE-SN",
+            "tz": "Europe/Berlin",
+            "expect": {"ends": "2027-01-07T00:00:00+01:00"},
         },
         {
             "name": "us_presidents_day",

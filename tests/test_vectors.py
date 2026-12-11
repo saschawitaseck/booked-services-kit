@@ -27,7 +27,7 @@ def test_vectors_fail_when_eu_periods_are_not_rolled(monkeypatch):
 
     monkeypatch.setattr(v, "withdrawal_end", no_roll)
     failed = {name for _, name, errs in run_dir() if errs}
-    assert {"eu_14_days_land_on_new_year", "eu_berlin_womens_day"} <= failed
+    assert {"eu_14_days_land_on_new_year", "eu_bavaria_epiphany"} <= failed
     assert "eu_plain_weekday" not in failed
 
 
@@ -46,17 +46,18 @@ def test_vectors_fail_when_instants_are_compared_as_strings(monkeypatch):
 
 
 def test_holiday_tables_used():
-    hol = rules._public_holidays("DE-BE", [2027])
-    assert date(2027, 1, 1) in hol and date(2027, 3, 8) in hol
-    assert date(2027, 3, 8) not in rules._public_holidays("DE-BY", [2027])
+    hol = rules._public_holidays("DE-BY", [2027])
+    assert date(2027, 1, 1) in hol and date(2027, 1, 6) in hol
+    assert date(2027, 1, 6) not in rules._public_holidays("DE-SN", [2027])
+    assert date(2027, 1, 1) in rules._public_holidays("AT", [2027])
     assert date(2027, 2, 15) in rules._public_holidays("US-OH", [2027])
 
 
-def test_country_level_holidays_miss_the_berlin_holiday(monkeypatch):
+def test_country_level_holidays_miss_the_bavarian_holiday(monkeypatch):
     real = rules._public_holidays
     monkeypatch.setattr(rules, "_public_holidays", lambda j, years: real(j.split("-")[0], years))
     failed = {name for _, name, errs in run_dir() if errs}
-    assert "eu_berlin_womens_day" in failed and "eu_same_contract_in_munich" not in failed
+    assert "eu_bavaria_epiphany" in failed and "eu_same_contract_in_saxony" not in failed
 
 
 def test_counting_from_the_utc_date_is_one_day_late(monkeypatch):

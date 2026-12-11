@@ -1,6 +1,6 @@
 """One booked service, expressed in each protocol's published schema or model.
 
-Worked example (Berlin, EU law): a kitchen fitter's job booked online on
+Worked example (Austria, EU law): a kitchen fitter's job booked online on
 Fri 18 Dec 2026; the fitter arrives Mon 11 Jan 2027 between 08:00 and 12:00;
 20% deposit at booking, balance after the job; the buyer can contest a
 no-show or a bad job for 48 h after the window closes.
@@ -14,24 +14,24 @@ import jsonschema, yaml
 from referencing import Registry, Resource
 from deadline import eu_14_day_deadline
 
-B = ZoneInfo("Europe/Berlin")
+B = ZoneInfo("Europe/Vienna")
 UCP = os.environ["UCP_DIR"] + "/source/schemas"  # checkout of Universal-Commerce-Protocol/ucp at 72d6977
 ACP = os.environ["ACP_DIR"] + "/spec/2026-04-17"  # agentic-commerce-protocol at 7fdd78d
 AP2 = os.environ["AP2_DIR"] + "/code/sdk/python"  # google-agentic-commerce/AP2 at e1ea56d
 
 print("== 1. The instants the job implies")
 booked = date(2026, 12, 18)
-de_holidays = {date(2026, 12, 25), date(2026, 12, 26), date(2027, 1, 1)}
-wd_end = eu_14_day_deadline(booked, de_holidays, "Europe/Berlin")
+at_holidays = {date(2026, 12, 25), date(2026, 12, 26), date(2027, 1, 1), date(2027, 1, 6)}
+wd_end = eu_14_day_deadline(booked, at_holidays, "Europe/Vienna")
 naive = datetime.combine(booked + timedelta(days=14), datetime.min.time(), B)
-print(f"withdrawal period ends (exclusive): {wd_end:%a %d %b %Y %H:%M} Berlin "
+print(f"withdrawal period ends (exclusive): {wd_end:%a %d %b %Y %H:%M} CET "
       f"(14 calendar days alone would say {naive:%a %d %b}, a public holiday; Reg. 1182/71 Art. 3(4) moves it to the next working day)")
 window_close = datetime(2027, 1, 11, 12, 0, tzinfo=B)
 F = max(window_close + timedelta(hours=48), wd_end)
-print(f"F = max(window close + 48 h contest, withdrawal end) = {F:%a %d %b %Y %H:%M} Berlin")
+print(f"F = max(window close + 48 h contest, withdrawal end) = {F:%a %d %b %Y %H:%M} CET")
 slip_close = datetime(2027, 1, 25, 12, 0, tzinfo=B)
 F2 = max(slip_close + timedelta(hours=48), wd_end)
-print(f"if the job is moved two weeks to Mon 25 Jan: F = {F2:%a %d %b %Y %H:%M} Berlin")
+print(f"if the job is moved two weeks to Mon 25 Jan: F = {F2:%a %d %b %Y %H:%M} CET")
 
 print("\n== 2. UCP: deposit + balance as a payment term")
 reg = Registry()

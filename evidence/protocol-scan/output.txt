@@ -1,7 +1,7 @@
 == 1. The instants the job implies
-withdrawal period ends (exclusive): Tue 05 Jan 2027 00:00 Berlin (14 calendar days alone would say Fri 01 Jan, a public holiday; Reg. 1182/71 Art. 3(4) moves it to the next working day)
-F = max(window close + 48 h contest, withdrawal end) = Wed 13 Jan 2027 12:00 Berlin
-if the job is moved two weeks to Mon 25 Jan: F = Wed 27 Jan 2027 12:00 Berlin
+withdrawal period ends (exclusive): Tue 05 Jan 2027 00:00 CET (14 calendar days alone would say Fri 01 Jan, a public holiday; Reg. 1182/71 Art. 3(4) moves it to the next working day)
+F = max(window close + 48 h contest, withdrawal end) = Wed 13 Jan 2027 12:00 CET
+if the job is moved two weeks to Mon 25 Jan: F = Wed 27 Jan 2027 12:00 CET
 
 == 2. UCP: deposit + balance as a payment term
 amount.json shape: "integer"
