@@ -976,6 +976,134 @@
      }
     }
    }
+  },
+  {
+   "name": "kitchen_second_move_one_week_earlier",
+   "before": {
+    "booking_id": "bk_kitchen",
+    "concluded_at": "2026-12-18T10:00:00+01:00",
+    "price": {
+     "amount": 120000,
+     "currency": "EUR"
+    },
+    "timing": {
+     "starts_at": "2027-01-25T08:00:00+01:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "eu-2011-83-art9",
+     "jurisdiction": "AT",
+     "tz": "Europe/Vienna",
+     "deadline": "2027-01-05T00:00:00+01:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 24000,
+       "due_at": "2026-12-18T10:00:00+01:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 96000,
+       "due_at": "2027-01-11T12:00:00+01:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 96000,
+      "authorized_at": "2026-12-18T10:00:00+01:00",
+      "expires_at": "2027-01-17T10:00:00+01:00"
+     },
+     "on_instrument_lapse": {
+      "fallback": "agreed_fee"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "EUR"
+     },
+     "grace_period": "PT30M",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-01-27T12:00:00+01:00"
+   },
+   "after": {
+    "booking_id": "bk_kitchen",
+    "concluded_at": "2026-12-18T10:00:00+01:00",
+    "price": {
+     "amount": 120000,
+     "currency": "EUR"
+    },
+    "timing": {
+     "starts_at": "2027-01-18T08:00:00+01:00",
+     "arrival_window": {
+      "opens_before": "PT0M",
+      "closes_after": "PT4H"
+     },
+     "contest_window": "P2D"
+    },
+    "withdrawal": {
+     "rule": "eu-2011-83-art9",
+     "jurisdiction": "AT",
+     "tz": "Europe/Vienna",
+     "deadline": "2027-01-05T00:00:00+01:00"
+    },
+    "payment": {
+     "schedules": [
+      {
+       "kind": "deposit",
+       "amount": 24000,
+       "due_at": "2026-12-18T10:00:00+01:00"
+      },
+      {
+       "kind": "balance",
+       "amount": 96000,
+       "due_at": "2027-01-18T12:00:00+01:00"
+      }
+     ],
+     "instrument": {
+      "type": "mastercard_extended_authorization",
+      "amount": 96000,
+      "authorized_at": "2026-12-18T10:00:00+01:00",
+      "expires_at": "2027-01-17T10:00:00+01:00"
+     },
+     "on_instrument_lapse": {
+      "fallback": "agreed_fee"
+     }
+    },
+    "no_show": {
+     "fee": {
+      "amount": 15000,
+      "currency": "EUR"
+     },
+     "grace_period": "PT30M",
+     "attendance_recorded_by": "https://attest.example/.well-known/attendance"
+    },
+    "final_not_before": "2027-01-20T12:00:00+01:00"
+   },
+   "made_at": "2027-01-08T09:00:00+01:00",
+   "expect": {
+    "F": "2027-01-20T12:00:00+01:00",
+    "effective_F": "2027-01-20T12:00:00+01:00",
+    "rules": {
+     "S1 reschedule": {
+      "ok": true
+     },
+     "F1 final_not_before": {
+      "ok": true
+     },
+     "R3 instrument (after reschedule)": {
+      "ok": true,
+      "outcome": "fallback"
+     }
+    }
+   }
   }
  ]
 }
